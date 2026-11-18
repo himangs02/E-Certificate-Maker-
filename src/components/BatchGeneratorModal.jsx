@@ -19,19 +19,29 @@ import {
   Check
 } from 'lucide-react';
 import { renderCertificate } from '../utils/canvasRenderer';
-import { CANVAS_DIMENSIONS } from '../constants/defaultConfig';
+import { CANVAS_DIMENSIONS, DEFAULT_TEXT_CONFIG } from '../constants/defaultConfig';
 import { generateVerificationCode, getVerificationUrl, createQrImageElement } from '../utils/qrGenerator';
 import { generateCanvasPDFArrayBuffer } from '../utils/pdfExporter';
 import { saveCertificate } from '../services/supabase';
+import { loadDefaultTemplateImage, loadIdeathonTemplateImage } from '../utils/defaultTemplateGenerator';
 
 // Sample pre-loaded records for demonstration
 const INITIAL_DEMO_RECORDS = [
   {
+    recipientName: 'Aasif',
+    designation: 'Student',
+    department: 'BCA (Cyber Security)',
+    actionAchievement: 'for coordinating and supporting the Internal Smart India Hackathon 2026 at Geeta University',
+    organizedByDate: 'Issued by GTH',
+    issueDate: '08/10/2026',
+    refNumber: 'GU/Pas/2026/005'
+  },
+  {
     recipientName: 'Mr. Rahul Sharma',
     designation: 'B.A. 2nd Semester',
-    department: 'School of Humanities & Social Sciences',
+    department: 'Department of Computer Science & Engineering',
     actionAchievement: 'for securing 1st Position in Tech Innovation Competition',
-    organizedByDate: 'organized by School of Humanities & Social Sciences on September 15, 2026.',
+    organizedByDate: 'organized by Department of Creative Arts & Media on September 15, 2026.',
     issueDate: '15-09-2026',
     refNumber: 'GU/Pas/2026/042'
   },
@@ -88,11 +98,11 @@ export default function BatchGeneratorModal({
   if (!isOpen) return null;
 
   // Fallback defaults from current studio form
-  const fallbackDept = formData.department || 'School of Computer Science & Engineering';
-  const fallbackAchievement = formData.actionAchievement || 'for outstanding performance and active participation';
-  const fallbackOrganized = formData.organizedByDate || 'organized by Geeta University on September 15, 2026.';
-  const fallbackDate = formData.issueDate || new Date().toLocaleDateString('en-GB');
-  const fallbackParagraph = defaultParagraph || formData.appreciationParagraph || 'Your dedication, enthusiasm and commitment towards excellence are sincerely appreciated.';
+  const fallbackDept = formData.department || 'Department of Computer Science & Engineering';
+  const fallbackAchievement = formData.actionAchievement || 'for coordinating and supporting the Internal Smart India Hackathon 2026 at Geeta University';
+  const fallbackOrganized = formData.organizedByDate || 'Issued by GTH';
+  const fallbackDate = formData.issueDate || '08/10/2026';
+  const fallbackParagraph = defaultParagraph || formData.appreciationParagraph || 'Your dedication, enthusiasm and commitment towards excellence are sincerely appreciated. We congratulate you on this achievement and wish you continued success in all your future endeavours.';
 
   /**
    * Smart column mapper that handles varied header naming in user Excel files
@@ -327,16 +337,36 @@ export default function BatchGeneratorModal({
     setErrorMsg('');
 
     try {
+      if (document.fonts) {
+        await document.fonts.ready;
+      }
+
       const zip = new JSZip();
       const folderName = outputFormat === 'pdf' ? 'PDF_Certificates' : 'Image_Certificates';
       const folder = zip.folder(folderName);
 
+      const isCustom = templateInfo?.id === 'custom';
+      const canvasWidth = isIdeathon ? (baseImage?.naturalWidth || 3660) : (isCustom && baseImage?.naturalWidth ? baseImage.naturalWidth : CANVAS_DIMENSIONS.width);
+      const canvasHeight = isIdeathon ? (baseImage?.naturalHeight || 2481) : (isCustom && baseImage?.naturalHeight ? baseImage.naturalHeight : CANVAS_DIMENSIONS.height);
+
       const offCanvas = document.createElement('canvas');
-      const canvasWidth = baseImage?.naturalWidth || (isIdeathon ? 3660 : CANVAS_DIMENSIONS.width);
-      const canvasHeight = baseImage?.naturalHeight || (isIdeathon ? 2481 : CANVAS_DIMENSIONS.height);
       offCanvas.width = canvasWidth;
       offCanvas.height = canvasHeight;
       const offCtx = offCanvas.getContext('2d');
+
+      const activeConfig = isIdeathon
+        ? config
+        : (config && config.recipientName && config.recipientName.x === 600 ? config : DEFAULT_TEXT_CONFIG);
+
+      // Ensure base image is loaded
+      let templateImg = baseImage;
+      if (!templateImg || !templateImg.complete || templateImg.naturalWidth === 0) {
+        try {
+          templateImg = isIdeathon ? await loadIdeathonTemplateImage() : await loadDefaultTemplateImage();
+        } catch {
+          templateImg = baseImage;
+        }
+      }
 
       for (let i = 0; i < records.length; i++) {
         const record = records[i];
@@ -355,7 +385,7 @@ export default function BatchGeneratorModal({
         const qrImg = await createQrImageElement(qrUrl, { size: 256 });
 
         // 2. Render onto canvas
-        renderCertificate(offCtx, baseImage, fullRecord, config, { showGuides: false, qrImage: qrImg, isIdeathon });
+        renderCertificate(offCtx, templateImg, fullRecord, activeConfig, { showGuides: false, qrImage: qrImg, isIdeathon });
 
         // 3. Save to Supabase Registry in background
         saveCertificate({
