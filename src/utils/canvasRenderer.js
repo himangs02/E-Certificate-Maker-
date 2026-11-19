@@ -193,28 +193,6 @@ export function renderCertificate(ctx, baseImage, formData, config, options = {}
   // Appreciation Paragraph
   drawTextItem("appreciationParagraph", formData.appreciationParagraph, "Your dedication and commitment are sincerely appreciated.");
 
-  // Issue Date (Bottom Left)
-  if (config.issueDate) {
-    const cfg = config.issueDate;
-    ctx.save();
-    ctx.font = getFontString(cfg);
-    ctx.fillStyle = cfg.color || "#1E293B";
-    ctx.textAlign = cfg.align || "left";
-    ctx.textBaseline = "middle";
-
-    const dateVal = formData.issueDate;
-    const dateText = dateVal ? `Date: ${dateVal}` : `Date: __________________`;
-    ctx.fillText(dateText, cfg.x, cfg.y);
-
-    if (showGuides) {
-      ctx.fillStyle = activeField === "issueDate" ? "#2563EB" : "#EA580C";
-      ctx.beginPath();
-      ctx.arc(cfg.x, cfg.y, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
   // Certificate Reference Number (Bottom Left)
   if (config.refNumber) {
     const cfg = config.refNumber;
@@ -225,7 +203,7 @@ export function renderCertificate(ctx, baseImage, formData, config, options = {}
     ctx.textBaseline = "middle";
 
     const refVal = formData.refNumber;
-    const refText = refVal ? `No.: ${refVal}` : `No.: GU/Pas/__________`;
+    const refText = refVal ? (refVal.toLowerCase().startsWith("no") ? refVal : `No: ${refVal}`) : "No: GU/Pas/__________";
     ctx.fillText(refText, cfg.x, cfg.y);
 
     if (showGuides) {

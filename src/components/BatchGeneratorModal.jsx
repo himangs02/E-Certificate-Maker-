@@ -33,7 +33,6 @@ const INITIAL_DEMO_RECORDS = [
     department: 'BCA (Cyber Security)',
     actionAchievement: 'for coordinating and supporting the Internal Smart India Hackathon 2026 at Geeta University',
     organizedByDate: 'Issued by GTH',
-    issueDate: '08/10/2026',
     refNumber: 'GU/Pas/2026/005'
   },
   {
@@ -42,7 +41,6 @@ const INITIAL_DEMO_RECORDS = [
     department: 'Department of Computer Science & Engineering',
     actionAchievement: 'for securing 1st Position in Tech Innovation Competition',
     organizedByDate: 'organized by Department of Creative Arts & Media on September 15, 2026.',
-    issueDate: '15-09-2026',
     refNumber: 'GU/Pas/2026/042'
   },
   {
@@ -51,7 +49,6 @@ const INITIAL_DEMO_RECORDS = [
     department: 'School of Computer Science & Engineering',
     actionAchievement: 'for securing 1st Position in CodeSprint Hackathon 2026',
     organizedByDate: 'organized by School of Computer Science & Engineering on October 10, 2026.',
-    issueDate: '10-10-2026',
     refNumber: 'GU/Pas/2026/043'
   },
   {
@@ -60,7 +57,6 @@ const INITIAL_DEMO_RECORDS = [
     department: 'SP Bansal School of Business',
     actionAchievement: 'in appreciation of your valuable contribution in Annual Management Fest – Bizz Fiesta 2026',
     organizedByDate: 'organized by SP Bansal School of Business on 28 August 2026.',
-    issueDate: '28-08-2026',
     refNumber: 'GU/Vol/2026/118'
   },
   {
@@ -69,7 +65,6 @@ const INITIAL_DEMO_RECORDS = [
     department: 'School of Sciences',
     actionAchievement: 'in appreciation of presenting paper in International Science Conclave',
     organizedByDate: 'organized by School of Sciences on November 04, 2026.',
-    issueDate: '04-11-2026',
     refNumber: 'GU/Vol/2026/119'
   }
 ];
@@ -145,10 +140,7 @@ export default function BatchGeneratorModal({
       // 5. Organized By & Date
       const organizedByDate = findVal(['organizedbydate', 'organizedby', 'organized', 'eventdate', 'host']) || fallbackOrganized;
 
-      // 6. Issue Date
-      const issueDate = findVal(['issuedate', 'date', 'issue', 'dated']) || fallbackDate;
-
-      // 7. Ref Number
+      // 6. Ref Number
       const refNumber = findVal(['refnumber', 'refno', 'ref', 'serialno', 'serial', 'certno', 'id']) || `GU/Pas/2026/${String(index + 1).padStart(3, '0')}`;
 
       return {
@@ -158,7 +150,6 @@ export default function BatchGeneratorModal({
         actionAchievement,
         organizedByDate,
         appreciationParagraph: fallbackParagraph,
-        issueDate,
         refNumber,
       };
     }).filter(r => r.recipientName && r.recipientName.trim().length > 0);
@@ -252,12 +243,19 @@ export default function BatchGeneratorModal({
 
     const sampleData = [
       {
+        'Student Name': 'Aasif',
+        'Designation / Class': 'Student',
+        'Department / School': 'BCA (Cyber Security)',
+        'Achievement / Event': 'for coordinating and supporting the Internal Smart India Hackathon 2026 at Geeta University',
+        'Organized By & Date': 'Issued by GTH',
+        'Ref Number': 'GU/Pas/2026/005'
+      },
+      {
         'Student Name': 'Mr. Rahul Sharma',
         'Designation / Class': 'B.A. 2nd Semester',
-        'Department / School': 'School of Humanities & Social Sciences',
+        'Department / School': 'Department of Computer Science & Engineering',
         'Achievement / Event': 'for securing 1st Position in Tech Innovation Competition',
-        'Organized By & Date': 'organized by School of Humanities & Social Sciences on September 15, 2026.',
-        'Issue Date': '15-09-2026',
+        'Organized By & Date': 'organized by Department of Creative Arts & Media on September 15, 2026.',
         'Ref Number': 'GU/Pas/2026/042'
       },
       {
@@ -266,17 +264,7 @@ export default function BatchGeneratorModal({
         'Department / School': 'School of Computer Science & Engineering',
         'Achievement / Event': 'for securing 1st Position in CodeSprint Hackathon 2026',
         'Organized By & Date': 'organized by School of Computer Science & Engineering on October 10, 2026.',
-        'Issue Date': '10-10-2026',
         'Ref Number': 'GU/Pas/2026/043'
-      },
-      {
-        'Student Name': 'Mr. Amit Verma',
-        'Designation / Class': 'Research Scholar',
-        'Department / School': 'School of Sciences',
-        'Achievement / Event': 'in appreciation of presenting research paper in International Science Conclave',
-        'Organized By & Date': 'organized by School of Sciences on November 04, 2026.',
-        'Issue Date': '04-11-2026',
-        'Ref Number': 'GU/Vol/2026/119'
       },
       {
         'Student Name': 'Dr. Priya Sharma',
@@ -284,7 +272,6 @@ export default function BatchGeneratorModal({
         'Department / School': 'SP Bansal School of Business',
         'Achievement / Event': 'in appreciation of your valuable contribution in Annual Management Fest',
         'Organized By & Date': 'organized by SP Bansal School of Business on 28 August 2026.',
-        'Issue Date': '28-08-2026',
         'Ref Number': 'GU/Vol/2026/118'
       }
     ];
@@ -297,7 +284,6 @@ export default function BatchGeneratorModal({
       { wch: 38 }, // Department
       { wch: 55 }, // Achievement
       { wch: 55 }, // Organized By
-      { wch: 14 }, // Date
       { wch: 18 }  // Ref Number
     ];
 

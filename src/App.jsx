@@ -172,12 +172,24 @@ export default function App() {
     };
   }, []);
 
+  // Auto-sync config to portrait DEFAULT_TEXT_CONFIG if coordinates were still holding old landscape values or obsolete fields
+  useEffect(() => {
+    if (!templateInfo?.isIdeathon && !templateInfo?.isCustom) {
+      if (config?.recipientName?.x === 850 || config?.introLine?.y === 410 || config?.issueDate) {
+        setConfig(DEFAULT_TEXT_CONFIG);
+      }
+    }
+  }, [config, templateInfo]);
+
   // Handle Preset Switch (generates fresh verification code)
   const handleApplyPreset = (preset) => {
     setFormData({
       ...preset.data,
-      verification_code: generateVerificationCode(),
+      verification_code: preset.data.verification_code || generateVerificationCode(),
     });
+    if (!templateInfo?.isIdeathon && !templateInfo?.isCustom) {
+      setConfig(DEFAULT_TEXT_CONFIG);
+    }
   };
 
   // Regenerate security verification code & QR

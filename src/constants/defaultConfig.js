@@ -119,26 +119,11 @@ export const DEFAULT_TEXT_CONFIG = {
     lineHeight: 40, // Balanced multi-line readability
   },
 
-  // 8. Issue Date (Bottom Left): "Date: _______________"
-  issueDate: {
-    label: "Issue Date (Bottom Left)",
-    prefix: "Date: ",
-    x: 135, // Left aligned near bottom border
-    y: 1475,
-    fontSize: 22,
-    fontFamily: "'Montserrat', sans-serif",
-    fontWeight: "500",
-    fontStyle: "normal",
-    color: "#1E293B",
-    align: "left",
-    underlineLength: 16,
-  },
-
-  // 9. Certificate Reference Number (Bottom Left): "No. GU/Pas/..."
+  // 8. Certificate Reference Number (Bottom Left, Optional): "No. GU/Pas/..."
   refNumber: {
     label: "Ref Number (Bottom Left)",
     prefix: "No. ",
-    x: 135, // Left aligned below Date
+    x: 135, // Left aligned near bottom border
     y: 1540,
     fontSize: 22,
     fontFamily: "'Montserrat', sans-serif",
@@ -149,7 +134,7 @@ export const DEFAULT_TEXT_CONFIG = {
     underlineLength: 14,
   },
 
-  // 10. Security QR Code & Verification Stamp (Top Right)
+  // 9. Security QR Code & Verification Stamp (Top Right)
   qrCode: {
     label: "Security QR Code (Top Right)",
     x: 1035,
