@@ -379,23 +379,25 @@ export default function BatchGeneratorModal({
           qr_code: qrUrl
         }).catch(err => console.warn('Supabase batch save background notice:', err));
 
-        // 4. Export format
+        // 4. Export format (prefix with 1-based row index so duplicate names never overwrite each other in the ZIP)
         const safeName = (fullRecord.recipientName || `Student_${i + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const rowPrefix = String(i + 1).padStart(Math.max(3, String(records.length).length), '0');
+        const fileBaseName = `${rowPrefix}_${safeName}_Certificate`;
 
         if (outputFormat === 'pdf') {
           const pdfBuffer = generateCanvasPDFArrayBuffer(offCtx.canvas);
           if (pdfBuffer) {
-            folder.file(`${safeName}_Certificate.pdf`, pdfBuffer);
+            folder.file(`${fileBaseName}.pdf`, pdfBuffer);
           }
         } else if (outputFormat === 'png') {
           const dataUrl = offCanvas.toDataURL('image/png', 0.95);
           const base64Data = dataUrl.replace(/^data:image\/png;base64,/, '');
-          folder.file(`${safeName}_Certificate.png`, base64Data, { base64: true });
+          folder.file(`${fileBaseName}.png`, base64Data, { base64: true });
         } else {
           // JPG
           const dataUrl = offCanvas.toDataURL('image/jpeg', 0.96);
           const base64Data = dataUrl.replace(/^data:image\/jpeg;base64,/, '');
-          folder.file(`${safeName}_Certificate.jpg`, base64Data, { base64: true });
+          folder.file(`${fileBaseName}.jpg`, base64Data, { base64: true });
         }
 
         const pct = Math.round(((i + 1) / records.length) * 100);
